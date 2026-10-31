@@ -1,5 +1,5 @@
 import { createColumnHelper, tableFeatures, useTable, type RowData } from '@tanstack/react-table';
-import { useMemo, type ReactNode } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 
@@ -14,6 +14,8 @@ export type Column<T> = {
   primary?: boolean;
   /** Dropped from the mobile card. */
   hideOnCard?: boolean;
+  /** For a sortable column: the `aria-sort` of its header. */
+  ariaSort?: 'ascending' | 'descending' | 'none';
 };
 
 const features = tableFeatures({});
@@ -30,6 +32,7 @@ export function DataTable<T extends RowData>({
   onRowOpen,
   ariaLabel,
   rowClassName,
+  renderExpanded,
 }: {
   columns: Column<T>[];
   data: T[];
@@ -39,6 +42,8 @@ export function DataTable<T extends RowData>({
   onRowOpen?: (row: T) => void;
   ariaLabel: string;
   rowClassName?: (row: T) => string | undefined;
+  /** Detail shown under a row, full width. Return null while the row is collapsed. */
+  renderExpanded?: (row: T) => ReactNode;
 }) {
   const defs = useMemo(() => {
     const helper = createColumnHelper<typeof features, T>();
@@ -97,6 +102,7 @@ export function DataTable<T extends RowData>({
                     <th
                       key={header.id}
                       scope="col"
+                      aria-sort={col?.ariaSort}
                       style={{ width: col?.width }}
                       className={cn(
                         'label-caps sticky top-[52px] z-10 border-b border-line-2 bg-surface-2 px-3 py-[7px] font-normal',
@@ -111,34 +117,45 @@ export function DataTable<T extends RowData>({
             ))}
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.id}
-                className={cn(
-                  'relative border-b border-line-2 transition-colors duration-150 last:border-0 hover:bg-surface-2',
-                  rowClassName?.(row.original),
-                )}
-              >
-                {row.getAllCells().map((cell) => {
-                  const col = byId.get(cell.column.id);
-                  return (
-                    <td
-                      key={cell.id}
-                      className={cn(
-                        'h-11 px-3 py-1.5 text-ink-2',
-                        col?.align === 'right' && 'text-right',
-                      )}
-                    >
-                      {col?.primary ? (
-                        primaryContent(row.original, col)
-                      ) : (
-                        <table.FlexRender cell={cell} />
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+            {rows.map((row) => {
+              const expanded = renderExpanded?.(row.original);
+              return (
+                <Fragment key={row.id}>
+                  <tr
+                    className={cn(
+                      'relative border-b border-line-2 transition-colors duration-150 last:border-0 hover:bg-surface-2',
+                      rowClassName?.(row.original),
+                    )}
+                  >
+                    {row.getAllCells().map((cell) => {
+                      const col = byId.get(cell.column.id);
+                      return (
+                        <td
+                          key={cell.id}
+                          className={cn(
+                            'h-11 px-3 py-1.5 text-ink-2',
+                            col?.align === 'right' && 'text-right',
+                          )}
+                        >
+                          {col?.primary ? (
+                            primaryContent(row.original, col)
+                          ) : (
+                            <table.FlexRender cell={cell} />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                  {expanded && (
+                    <tr className="border-b border-line-2 bg-surface-2 last:border-0">
+                      <td colSpan={columns.length} className="px-3 py-3">
+                        {expanded}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -167,6 +184,7 @@ export function DataTable<T extends RowData>({
                     </div>
                   ))}
               </dl>
+              {renderExpanded?.(row)}
             </li>
           );
         })}

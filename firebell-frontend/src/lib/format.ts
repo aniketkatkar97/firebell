@@ -27,6 +27,11 @@ export function formatCountdown(totalSeconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
 }
 
+/** Request timings: "412 ms", "1.2 s". */
+export function formatMilliseconds(ms: number): string {
+  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+}
+
 export function incidentNumber(n: number): string {
   return `INC-${n}`;
 }

@@ -106,6 +106,16 @@ export function allTimeZones(): string[] {
   return fn ? fn('timeZone') : [browserZone(), 'UTC'];
 }
 
+/**
+ * Zones for a picker. Browsers disagree on canonical names ("Asia/Kolkata" is "Asia/Calcutta" in
+ * Chromium's list), so the current value is added if it's missing, or it would show as unset.
+ */
+export function timeZoneOptions(current?: string): { value: string; label: string }[] {
+  const zones = allTimeZones();
+  const all = current && !zones.includes(current) ? [current, ...zones] : zones;
+  return all.map((zone) => ({ value: zone, label: zone }));
+}
+
 /** A wall-clock value from `<input type="datetime-local">` in `zone` to an ISO UTC string. */
 export function localInputToIso(value: string, zone: string): string {
   return DateTime.fromISO(value, { zone }).toUTC().toISO() ?? '';
