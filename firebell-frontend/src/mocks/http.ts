@@ -81,6 +81,11 @@ export function route(method: Method, path: string, auth: Auth, resolver: Resolv
   return http[method](path, async ({ request, params, cookies }) => {
     await pause();
     try {
+      // e2e hook: forces 500s on matching GET routes, to exercise error states everywhere.
+      const forced = localStorage.getItem('firebell-mock-fail');
+      if (forced && method === 'get' && new RegExp(forced).test(path)) {
+        throw fail(500, 'internal', 'Something went wrong on our side', 'Retry in a moment.');
+      }
       const url = new URL(request.url);
       let body: Record<string, unknown> = {};
       if (method !== 'get' && request.headers.get('content-type')?.includes('json')) {

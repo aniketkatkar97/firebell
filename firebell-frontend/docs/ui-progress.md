@@ -10,7 +10,7 @@ Resume from the first phase not marked done.
 | 4. On-call configuration | done |
 | 5. Communication & learning | done |
 | 6. Organization & profile | done |
-| 7. Hardening & handover | not started |
+| 7. Hardening & handover | done |
 
 ## Decisions and deviations
 
@@ -60,6 +60,10 @@ Resume from the first phase not marked done.
 - **Mock mode fakes the push subscription,** because the mock has no push service and the MSW worker already controls `/`.
 - **Chromium lists `Asia/Calcutta`, not `Asia/Kolkata`,** so `timeZoneOptions(current)` adds the current value when it's missing.
 
+### Phase 7
+- **Bundle:** every route is its own lazy chunk, and so is the shell. First load is about 243 KB of JS gzipped (`index` 159, `hooks` 84), mostly react-dom, luxon, react-router and zod. Recharts (107 KB gzipped) only loads on Analytics, and the Markdown stack (51 KB) only on screens that render Markdown. A real build contains no faker, MSW, Simulator or demo credentials, and no `mockServiceWorker.js`.
+- **`e2e/phase7-sweep.spec.ts`** runs axe on every route in both themes, checks for page overflow at 375/768/1024/1400, forces 500s on every data screen, walks a brand-new org for empty states, and checks reduced motion. It forces errors through a mock-only `firebell-mock-fail` key in `localStorage`.
+
 ## Known gaps
 
 - **Hovered row contrast.** Status text on a hovered row (`--surface-2`) is about 4.1:1 for Resolved and 4.4:1 for Acknowledged, just under AA. It only happens while hovering, and both colours come straight from the design system. Worth darkening those two tokens slightly if you want a strict pass.
@@ -70,3 +74,5 @@ Resume from the first phase not marked done.
 - **Status page editor** has no unsaved-changes warning on navigation, only a label.
 - **Webhook detail on phones** stacks settings above the delivery log, so the log sits below a long form.
 - **Not covered by e2e:** drag reorder by pointer (keyboard and Move buttons are), real OS file drop, the delete-schedule and delete-policy 409 flows, and forced error states on phase 4 screens.
+- **Socket.IO in the first-load bundle.** Public status pages load it without using it. Loading it lazily would save about 12 KB gzipped.
+- **`CLAUDE.md` and `docs/api-contract.md` still say `frontend/` and `../backend/`.** I left your spec files as they were.

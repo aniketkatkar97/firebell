@@ -177,6 +177,20 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
   }
 }
 
+/** A 2xx that isn't JSON means something other than the API answered, such as a misrouted proxy. */
+async function readJson(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    throw new ProblemError({
+      type: 'unexpected-response',
+      title: 'Unexpected response from the server',
+      status: res.status,
+      detail: 'The server did not send JSON. Check that the API is running and try again.',
+    });
+  }
+}
+
 const isAuthPath = (path: string) => path.startsWith('/v1/auth/');
 
 async function sendWithRefresh(path: string, opts: RequestOptions): Promise<Response> {
@@ -201,7 +215,7 @@ export async function requestWithHeaders<S extends z.ZodType>(
   const res = await sendWithRefresh(path, opts);
   if (!res.ok) throw await toProblemError(res);
   const label = `${opts.method ?? 'GET'} ${path}`;
-  return { data: parseResponse(opts.schema, await res.json(), label), headers: res.headers };
+  return { data: parseResponse(opts.schema, await readJson(res), label), headers: res.headers };
 }
 
 export async function request<S extends z.ZodType>(
@@ -213,7 +227,7 @@ export async function request(path: string, opts: RequestOptions = {}): Promise<
   const res = await sendWithRefresh(path, opts);
   if (!res.ok) throw await toProblemError(res);
   if (!opts.schema || res.status === 204) return undefined;
-  return parseResponse(opts.schema, await res.json(), `${opts.method ?? 'GET'} ${path}`);
+  return parseResponse(opts.schema, await readJson(res), `${opts.method ?? 'GET'} ${path}`);
 }
 
 /** Downloads a file through the authenticated client. */

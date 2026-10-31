@@ -1,6 +1,6 @@
 import { type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { AppShell } from './AppShell/AppShell';
+
 import { NotFoundScreen, RouteError } from './ErrorBoundary';
 import { OrgGuard, RedirectIfSignedIn, RequireAuth, RootRedirect } from './guards';
 
@@ -72,7 +72,7 @@ const routes: RouteObject[] = [
           { index: true, element: <RootRedirect /> },
           { path: 'orgs/new', ...page(() => import('@/features/auth/NewOrgPage')) },
           {
-            element: <AppShell />,
+            ...page(() => import('./AppShell/AppShell').then((m) => ({ default: m.AppShell }))),
             children: [
               { path: 'me', ...page(() => import('@/features/profile/ProfilePage')) },
               { path: 'orgs/:orgId', element: <OrgGuard />, children: orgRoutes },
