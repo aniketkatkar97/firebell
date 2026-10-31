@@ -1,0 +1,63 @@
+import type { z } from 'zod';
+import type * as s from './schemas';
+
+export type { Problem, FieldError } from './problem';
+
+export type Role = z.infer<typeof s.roleSchema>;
+export type Severity = z.infer<typeof s.severitySchema>;
+export type IncidentStatus = z.infer<typeof s.incidentStatusSchema>;
+export type Channel = z.infer<typeof s.channelSchema>;
+export type ComponentStatus = z.infer<typeof s.componentStatusSchema>;
+export type UserRef = z.infer<typeof s.userRefSchema>;
+export type Me = z.infer<typeof s.meSchema>;
+export type Membership = z.infer<typeof s.membershipSchema>;
+export type Org = z.infer<typeof s.orgSchema>;
+export type Member = z.infer<typeof s.memberSchema>;
+export type Invitation = z.infer<typeof s.invitationSchema>;
+export type InvitePreview = z.infer<typeof s.invitePreviewSchema>;
+export type Team = z.infer<typeof s.teamSchema>;
+export type Service = z.infer<typeof s.serviceSchema>;
+export type IntegrationType = z.infer<typeof s.integrationTypeSchema>;
+export type Integration = z.infer<typeof s.integrationSchema>;
+export type Alert = z.infer<typeof s.alertSchema>;
+export type IncidentSummary = z.infer<typeof s.incidentSummarySchema>;
+export type Incident = z.infer<typeof s.incidentSchema>;
+export type TimelineEventType = z.infer<typeof s.timelineEventTypeSchema>;
+export type TimelineEvent = z.infer<typeof s.timelineEventSchema>;
+export type EscalationTarget = z.infer<typeof s.escalationTargetSchema>;
+export type EscalationPolicy = z.infer<typeof s.escalationPolicySchema>;
+export type ScheduleLayer = z.infer<typeof s.scheduleLayerSchema>;
+export type ScheduleOverride = z.infer<typeof s.scheduleOverrideSchema>;
+export type Schedule = z.infer<typeof s.scheduleSchema>;
+export type OnCall = z.infer<typeof s.onCallSchema>;
+export type Shift = z.infer<typeof s.shiftSchema>;
+export type ShiftsResponse = z.infer<typeof s.shiftsResponseSchema>;
+export type OrgOnCall = z.infer<typeof s.orgOnCallSchema>;
+export type ContactMethod = z.infer<typeof s.contactMethodSchema>;
+export type NotificationRule = z.infer<typeof s.notificationRuleSchema>;
+export type Delivery = z.infer<typeof s.deliverySchema>;
+export type Session = z.infer<typeof s.sessionSchema>;
+export type StatusPageComponent = z.infer<typeof s.statusPageComponentSchema>;
+export type StatusPage = z.infer<typeof s.statusPageSchema>;
+export type PublicUpdatePhase = z.infer<typeof s.publicUpdatePhaseSchema>;
+export type PublicStatus = z.infer<typeof s.publicStatusSchema>;
+export type Uptime = z.infer<typeof s.uptimeSchema>;
+export type Postmortem = z.infer<typeof s.postmortemSchema>;
+export type ActionItem = Postmortem['actionItems'][number];
+export type Attachment = Postmortem['attachments'][number];
+export type WebhookEndpoint = z.infer<typeof s.webhookEndpointSchema>;
+export type WebhookDelivery = z.infer<typeof s.webhookDeliverySchema>;
+export type AuditEntry = z.infer<typeof s.auditEntrySchema>;
+export type AnalyticsSummary = z.infer<typeof s.analyticsSummarySchema>;
+export type AnalyticsService = z.infer<typeof s.analyticsServiceSchema>;
+export type AnalyticsVolume = z.infer<typeof s.analyticsVolumeSchema>;
+export type NoisyService = z.infer<typeof s.noisyServiceSchema>;
+export type ReportSettings = z.infer<typeof s.reportSettingsSchema>;
+export type SlackState = z.infer<typeof s.slackStateSchema>;
+export type DeletionState = z.infer<typeof s.deletionStateSchema>;
+export type Page<T> = { data: T[]; nextCursor: string | null };
+
+const ROLE_RANK: Record<Role, number> = { viewer: 0, responder: 1, admin: 2, owner: 3 };
+export function roleAtLeast(role: Role | undefined, min: Role): boolean {
+  return role !== undefined && ROLE_RANK[role] >= ROLE_RANK[min];
+}

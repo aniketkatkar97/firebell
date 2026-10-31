@@ -5,7 +5,7 @@ Resume from the first phase not marked done.
 | Phase | Status |
 |---|---|
 | 1. Foundation | done |
-| 2. API layer, mocks, auth | not started |
+| 2. API layer, mocks, auth | done |
 | 3. Incidents | not started |
 | 4. On-call configuration | not started |
 | 5. Communication & learning | not started |
@@ -27,6 +27,12 @@ Resume from the first phase not marked done.
 - **Person colours** are tokens (`--person-1…8`), shared by avatars and schedule shifts. All pass 4.5:1 with white text. The reference only showed four.
 - **Viewer time zone** is the profile's time zone when set, otherwise the browser's.
 - **Dev server for e2e** runs on port 5174, so `yarn e2e` doesn't clash with a running `yarn dev` on 5173.
+
+- **Mock state lives in `localStorage`** (`firebell-mock-db-v1`), with a `BroadcastChannel` for events. Demo state survives reloads and a second tab updates live, like a socket. The real client still keeps its token in memory only. "Reset demo data" in the Simulator reseeds.
+- **Mock refresh cookie is not httpOnly**, because MSW can only write `document.cookie`. It holds a user ID and exists only in mock mode.
+- **Simulator sits at the bottom-left of the content area,** not the window, because the window corner is the account menu.
+- **Priya is also an admin of Globex,** so the org switcher works for the main demo login.
+- **Schemas use plain `z.object`**, not `looseObject`: unknown fields are stripped rather than kept, because loose objects give every inferred type an index signature that breaks spreads and `Omit`.
 
 ## Known gaps
 

@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), stripMockWorker(env.VITE_API_MOCKS !== 'true')],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+    // Crawl lazy routes up front, so dev never reloads the page to add a discovered dependency.
+    optimizeDeps: {
+      entries: ['index.html', 'src/**/*.{ts,tsx}', '!src/**/*.test.*', '!src/test/**'],
+    },
     server: {
       port: 5173,
       proxy: {

@@ -1,5 +1,5 @@
 import { WifiOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Sheet } from '@/components/ui/dialog';
 import { cn } from '@/lib/cn';
@@ -8,7 +8,16 @@ import { CommandPalette } from './CommandPalette';
 import { ShortcutHelp } from './ShortcutHelp';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import { useGlobalIncidentEvents } from './useGlobalIncidentEvents';
 import { useShellData } from './useShellData';
+
+// Mock mode only: Vite inlines the flag, so real builds never include the Simulator or MSW.
+const Simulator =
+  import.meta.env.VITE_API_MOCKS === 'true'
+    ? lazy(() =>
+        import('@/mocks/simulator/SimulatorPanel').then((m) => ({ default: m.SimulatorPanel })),
+      )
+    : null;
 
 const COLLAPSE_KEY = 'firebell-sidebar-collapsed';
 
@@ -36,6 +45,7 @@ function ConnectionBanner() {
 
 export function AppShell() {
   const { orgId } = useShellData();
+  useGlobalIncidentEvents();
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -110,6 +120,11 @@ export function AppShell() {
       </div>
       <CommandPalette open={palette} onOpenChange={setPalette} />
       <ShortcutHelp open={help} onOpenChange={setHelp} />
+      {Simulator && (
+        <Suspense fallback={null}>
+          <Simulator />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 // Zod mirror of docs/api-contract.md. Orval replaces this once ../firebell-backend/openapi.json
-// exists. `.loose()` on objects keeps unknown fields so additive backend changes stay harmless.
+// exists. Plain z.object strips unknown fields, so additive backend changes stay harmless.
 
-const obj = <T extends z.ZodRawShape>(shape: T) => z.looseObject(shape);
+const obj = z.object;
 
 export const idSchema = z.string();
 export const isoSchema = z.string();

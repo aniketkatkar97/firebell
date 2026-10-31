@@ -34,3 +34,14 @@ export async function capture(page: Page, name: string, width: string, theme: st
     animations: 'disabled',
   });
 }
+
+export const ACME = '65a000000000000000000001';
+export const GLOBEX = '65a000000000000000000002';
+
+export async function login(page: Page, email = 'priya@acme.dev', next?: string) {
+  await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : '/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('firebell-demo');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('banner')).toBeVisible();
+}

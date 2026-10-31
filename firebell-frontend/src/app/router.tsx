@@ -2,6 +2,7 @@ import { type ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { AppShell } from './AppShell/AppShell';
 import { NotFoundScreen, RouteError } from './ErrorBoundary';
+import { OrgGuard, RedirectIfSignedIn, RequireAuth, RootRedirect } from './guards';
 
 function page(load: () => Promise<{ default: ComponentType }>): Pick<RouteObject, 'lazy'> {
   return { lazy: async () => ({ Component: (await load()).default }) };
@@ -43,8 +44,13 @@ const routes: RouteObject[] = [
     HydrateFallback: () => null,
     children: [
       // Public
-      { path: 'login', ...page(() => import('@/features/auth/LoginPage')) },
-      { path: 'signup', ...page(() => import('@/features/auth/SignupPage')) },
+      {
+        element: <RedirectIfSignedIn />,
+        children: [
+          { path: 'login', ...page(() => import('@/features/auth/LoginPage')) },
+          { path: 'signup', ...page(() => import('@/features/auth/SignupPage')) },
+        ],
+      },
       { path: 'verify-email', ...page(() => import('@/features/auth/VerifyEmailPage')) },
       { path: 'forgot-password', ...page(() => import('@/features/auth/ForgotPasswordPage')) },
       { path: 'reset-password', ...page(() => import('@/features/auth/ResetPasswordPage')) },
@@ -60,13 +66,18 @@ const routes: RouteObject[] = [
       },
       { path: '404', element: <NotFoundScreen /> },
       // Signed in
-      { index: true, element: <Navigate to="/orgs/demo/incidents" replace /> },
-      { path: 'orgs/new', ...page(() => import('@/features/auth/NewOrgPage')) },
       {
-        element: <AppShell />,
+        element: <RequireAuth />,
         children: [
-          { path: 'me', ...page(() => import('@/features/profile/ProfilePage')) },
-          { path: 'orgs/:orgId', children: orgRoutes },
+          { index: true, element: <RootRedirect /> },
+          { path: 'orgs/new', ...page(() => import('@/features/auth/NewOrgPage')) },
+          {
+            element: <AppShell />,
+            children: [
+              { path: 'me', ...page(() => import('@/features/profile/ProfilePage')) },
+              { path: 'orgs/:orgId', element: <OrgGuard />, children: orgRoutes },
+            ],
+          },
         ],
       },
       ...(import.meta.env.DEV

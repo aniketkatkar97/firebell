@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { capture, expectNoSeriousA11y, setThemeBeforeLoad, THEMES, VIEWPORTS } from './helpers';
+import {
+  ACME,
+  capture,
+  expectNoSeriousA11y,
+  login,
+  setThemeBeforeLoad,
+  THEMES,
+  VIEWPORTS,
+} from './helpers';
 
 for (const vp of VIEWPORTS) {
   for (const theme of THEMES) {
@@ -17,7 +25,7 @@ for (const vp of VIEWPORTS) {
 
 test('mobile shell opens the nav drawer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/orgs/demo/oncall');
+  await login(page, undefined, `/orgs/${ACME}/oncall`);
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('link', { name: 'Services' }).click();
   await expect(page).toHaveURL(/\/services$/);
@@ -25,7 +33,7 @@ test('mobile shell opens the nav drawer', async ({ page }) => {
 });
 
 test('shortcuts navigate and open help, but never while typing', async ({ page }) => {
-  await page.goto('/orgs/demo/oncall');
+  await login(page, undefined, `/orgs/${ACME}/oncall`);
   await expect(page.getByRole('heading', { name: 'On call now' })).toBeVisible();
   await page.keyboard.press('g');
   await page.keyboard.press('s');
@@ -46,7 +54,7 @@ for (const vp of VIEWPORTS) {
     test(`shell ${vp.name} ${theme}`, async ({ page }) => {
       await page.setViewportSize(vp);
       await setThemeBeforeLoad(page, theme);
-      await page.goto('/orgs/demo/oncall');
+      await login(page, undefined, `/orgs/${ACME}/oncall`);
       await expect(page.getByRole('heading', { name: 'On call now' })).toBeVisible();
       await expectNoSeriousA11y(page, `shell ${vp.name} ${theme}`);
       await capture(page, 'shell', vp.name, theme);
