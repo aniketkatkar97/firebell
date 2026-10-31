@@ -41,6 +41,8 @@ export const meSchema = obj({
   emailVerified: z.boolean(),
   twoFactor: z.boolean(),
   memberships: z.array(membershipSchema),
+  // Not in the contract's Me type; see docs/contract-drift.md.
+  avatarColor: z.string().optional(),
 });
 
 export const authTokenSchema = obj({

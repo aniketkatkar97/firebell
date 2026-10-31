@@ -19,6 +19,7 @@ export function meOut(u: MockUser): Me {
     timeZone: u.timeZone,
     emailVerified: u.emailVerified,
     twoFactor: !!u.totp,
+    avatarColor: u.avatarColor,
     memberships: Object.values(db.orgs).flatMap((o) => {
       const m = o.members.find((x) => x.userId === u.id);
       return m ? [{ orgId: o.org.id, orgName: o.org.name, orgSlug: o.org.slug, role: m.role }] : [];

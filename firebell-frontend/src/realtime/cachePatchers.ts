@@ -60,7 +60,13 @@ export function connectCache(client: QueryClient, realtime: RealtimeClient) {
       for (const q of client.getQueryCache().findAll({ queryKey: ['org'] })) {
         const [, orgId, scope, kind, id, leaf] = q.queryKey as string[];
         if (scope !== 'incidents' || kind !== 'detail' || id !== incidentId) continue;
-        if (leaf === 'timeline') prependTimelineEvent(client, orgId!, incidentId, event);
+        if (leaf === 'timeline') {
+          prependTimelineEvent(client, orgId!, incidentId, event);
+          // A response already in flight predates this event, so fetch again.
+          if (q.state.fetchStatus === 'fetching') {
+            void client.invalidateQueries({ queryKey: q.queryKey, exact: true });
+          }
+        }
         if (leaf === 'alerts' || leaf === 'deliveries') {
           void client.invalidateQueries({ queryKey: q.queryKey, exact: true });
         }

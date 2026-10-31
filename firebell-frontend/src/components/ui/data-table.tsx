@@ -27,6 +27,7 @@ export function DataTable<T extends RowData>({
   data,
   getRowId,
   getRowHref,
+  onRowOpen,
   ariaLabel,
   rowClassName,
 }: {
@@ -34,6 +35,8 @@ export function DataTable<T extends RowData>({
   data: T[];
   getRowId: (row: T) => string;
   getRowHref?: (row: T) => string;
+  /** Opens something in place (a sheet) instead of navigating. */
+  onRowOpen?: (row: T) => void;
   ariaLabel: string;
   rowClassName?: (row: T) => string | undefined;
 }) {
@@ -59,6 +62,17 @@ export function DataTable<T extends RowData>({
   const primaryContent = (row: T, col: Column<T>) => {
     const href = getRowHref?.(row);
     const content = col.cell(row);
+    if (onRowOpen) {
+      return (
+        <button
+          type="button"
+          onClick={() => onRowOpen(row)}
+          className="text-left font-medium text-ink after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand"
+        >
+          {content}
+        </button>
+      );
+    }
     if (!href) return content;
     return (
       <Link

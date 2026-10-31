@@ -27,6 +27,7 @@ import type {
   Severity,
   TimelineEvent,
 } from '../types';
+import { useMe } from './auth';
 import { useOrgId } from './orgs';
 
 export type IncidentCounts = Record<IncidentStatus, number>;
@@ -198,7 +199,8 @@ function useIncidentAction() {
     mutationFn: ({ send }: IncidentAction) => send(),
     onMutate: async ({ id, optimistic }) => {
       const key = keys.incidents.detail(orgId, id);
-      await client.cancelQueries({ queryKey: key });
+      // Exact: the timeline, alerts and deliveries keys sit under this one and must keep loading.
+      await client.cancelQueries({ queryKey: key, exact: true });
       const previous = client.getQueryData<Incident>(key);
       if (previous && optimistic) patchIncidentCaches(client, orgId, optimistic(previous));
       return { previous };
@@ -297,9 +299,27 @@ export function prependTimelineEvent(
   );
 }
 
+function removeTimelineEvent(
+  client: QueryClient,
+  orgId: string,
+  incidentId: string,
+  eventId: string,
+) {
+  client.setQueryData<InfiniteData<TimelinePage>>(
+    keys.incidents.timeline(orgId, incidentId),
+    (data) =>
+      data && {
+        ...data,
+        pages: data.pages.map((p) => ({ ...p, data: p.data.filter((e) => e.id !== eventId) })),
+      },
+  );
+}
+
+/** Optimistic: the note appears at once and is removed again if the server refuses it. */
 export function useAddNote(id: string) {
   const orgId = useOrgId();
   const client = useQueryClient();
+  const { data: me } = useMe();
   return useMutation({
     mutationFn: (body: string) =>
       request(`${base(orgId)}/${id}/notes`, {
@@ -307,7 +327,24 @@ export function useAddNote(id: string) {
         body: { body },
         schema: timelineEventSchema,
       }),
-    onSuccess: (event) => prependTimelineEvent(client, orgId, id, event),
+    onMutate: (body) => {
+      const tempId = `temp-${Date.now()}`;
+      prependTimelineEvent(client, orgId, id, {
+        id: tempId,
+        at: new Date().toISOString(),
+        type: 'note.added',
+        actor: { type: 'user', id: me?.id ?? '', name: me?.name ?? 'You', via: 'web' },
+        data: { body },
+      });
+      return { tempId };
+    },
+    onError: (_e, _body, ctx) => {
+      if (ctx) removeTimelineEvent(client, orgId, id, ctx.tempId);
+    },
+    onSuccess: (event, _body, ctx) => {
+      removeTimelineEvent(client, orgId, id, ctx.tempId);
+      prependTimelineEvent(client, orgId, id, event);
+    },
   });
 }
 

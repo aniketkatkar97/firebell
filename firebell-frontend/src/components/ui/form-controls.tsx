@@ -140,7 +140,7 @@ export function Segmented<V extends string>({
           key={o.value}
           value={o.value}
           title={o.description}
-          className="min-h-7 flex-1 border-r border-line px-[10px] py-1 text-sm text-ink-2 transition-colors duration-150 last:border-r-0 hover:bg-surface-2 focus-visible:-outline-offset-2 data-[state=checked]:bg-surface-2 data-[state=checked]:font-medium data-[state=checked]:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-7 flex-1 border-r border-line px-[10px] py-1 text-sm whitespace-nowrap text-ink-2 transition-colors duration-150 last:border-r-0 hover:bg-surface-2 focus-visible:-outline-offset-2 data-[state=checked]:bg-surface-2 data-[state=checked]:font-medium data-[state=checked]:text-ink disabled:cursor-not-allowed disabled:opacity-60"
         >
           {o.label}
         </R.Item>

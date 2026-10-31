@@ -6,7 +6,7 @@ Resume from the first phase not marked done.
 |---|---|
 | 1. Foundation | done |
 | 2. API layer, mocks, auth | done |
-| 3. Incidents | not started |
+| 3. Incidents | done |
 | 4. On-call configuration | not started |
 | 5. Communication & learning | not started |
 | 6. Organization & profile | not started |
@@ -34,6 +34,10 @@ Resume from the first phase not marked done.
 - **Priya is also an admin of Globex,** so the org switcher works for the main demo login.
 - **Schemas use plain `z.object`**, not `looseObject`: unknown fields are stripped rather than kept, because loose objects give every inferred type an index signature that breaks spreads and `Omit`.
 
+- **Kavya Shah is a viewer** in the mock, so view-only states can be seen by logging in as `kavya@acme.dev`.
+- **The mobile toolbar** is the sticky bottom bar from `screens.md`, not the wrapped toolbar in the reference.
+- **Escalation hint is under the status pill**, as `screens.md` says. The reference shows it under the assignee.
+
 ## Known gaps
 
-None yet.
+- **Hovered row contrast.** Status text on a hovered row (`--surface-2`) is about 4.1:1 for Resolved and 4.4:1 for Acknowledged, just under AA. It only happens while hovering, and both colours come straight from the design system. Worth darkening those two tokens slightly if you want a strict pass.

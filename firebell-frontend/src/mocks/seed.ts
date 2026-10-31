@@ -468,7 +468,7 @@ function buildAcme(): Built {
     { userId: priya.id, role: 'responder', joinedAt: joined },
     { userId: arjun.id, role: 'admin', joinedAt: joined },
     { userId: rohan.id, role: 'responder', joinedAt: now.minus({ days: 120 }).toISO()! },
-    { userId: kavya.id, role: 'responder', joinedAt: now.minus({ days: 90 }).toISO()! },
+    { userId: kavya.id, role: 'viewer', joinedAt: now.minus({ days: 90 }).toISO()! },
     { userId: meera.id, role: 'owner', joinedAt: now.minus({ days: 400 }).toISO()! },
   ]);
   const team = (name: string, members: MockUser[]): MockTeam => {

@@ -20,3 +20,4 @@ Places where the UI needs something `docs/api-contract.md` doesn't define. The m
 | 14 | Postmortem conflict | `412 version-conflict` when `If-Match` (the last `updatedAt`) is stale | The editor needs "conflict → reload prompt". The contract defines `If-Match` only for incidents. |
 | 15 | Webhook status | Disabled reason is derived from `consecutiveFailures` | The screen wants "Disabled with reason", and the type has no reason field. |
 | 16 | Postmortem overdue badge | Counted from `GET …/postmortems?overdue=true&limit=100` | No count endpoint exists, so badges above 100 undercount. |
+| 17 | Shell avatar | `Me.avatarColor` (optional) | `UserRef` has `avatarColor` and `Me` doesn't, so your own avatar could differ in colour from your avatar in lists. |
