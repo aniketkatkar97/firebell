@@ -1,8 +1,16 @@
 import { http, HttpResponse } from 'msw';
 import { DateTime } from 'luxon';
-import type { ComponentStatus, PublicStatus, PublicUpdatePhase, StatusPage } from '@/api/types';
+import type {
+  ComponentStatus,
+  Postmortem,
+  PublicStatus,
+  PublicUpdatePhase,
+  StatusPage,
+} from '@/api/types';
+import { roleAtLeast } from '@/api/types';
 import { db, userRef, type OrgData, type StoredStatusPage } from '../db';
 import { componentStatus, newId, nowIso, worstStatus } from '../engine';
+import type { Ctx } from '../http';
 import { audit, fail, invalid, notFound, paginate, route } from './shared';
 
 const base = '/v1/orgs/:orgId';
@@ -45,6 +53,17 @@ function publicStatus(o: OrgData, page: StoredStatusPage): PublicStatus {
     activeIncidents,
     updatedAt: nowIso(),
   };
+}
+
+/** The contract: postmortem content can be changed by its author or an admin. */
+function requireAuthorOrAdmin({ user, role }: Ctx, pm: Postmortem) {
+  if (pm.author.id === user.id || roleAtLeast(role, 'admin')) return;
+  throw fail(
+    403,
+    'forbidden',
+    "You don't have permission to do this",
+    'Only the author or an admin can change this postmortem.',
+  );
 }
 
 const uploadBytes = new Map<string, { blob: Blob; type: string }>();
@@ -106,7 +125,17 @@ export const commsHandlers = [
     const p = org.statusPages.find((x) => x.id === params.id);
     if (!p) throw notFound();
     if (typeof body.title === 'string') p.title = body.title;
-    if (typeof body.slug === 'string') p.slug = body.slug;
+    if (typeof body.slug === 'string' && body.slug !== p.slug) {
+      if (!/^[a-z0-9-]{2,40}$/.test(body.slug)) {
+        throw invalid([
+          { path: ['slug'], message: 'Use 2-40 lowercase letters, numbers and dashes.' },
+        ]);
+      }
+      if (Object.values(db.orgs).some((o) => o.statusPages.some((x) => x.slug === body.slug))) {
+        throw fail(409, 'slug-taken', 'That slug is taken', 'Choose a different slug.');
+      }
+      p.slug = body.slug;
+    }
     if (Array.isArray(body.components)) {
       const byName = new Map(p.components.map((c) => [c.name, c]));
       p.components = (body.components as { name: string; serviceIds: string[] }[]).map((c) => ({
@@ -193,8 +222,10 @@ export const commsHandlers = [
   route('get', `${base}/postmortems/:id`, 'viewer', ({ org, params }) =>
     findPostmortem(org, params.id),
   ),
-  route('patch', `${base}/postmortems/:id`, 'responder', ({ org, params, body, request }) => {
+  route('patch', `${base}/postmortems/:id`, 'responder', (ctx) => {
+    const { org, params, body, request } = ctx;
     const pm = findPostmortem(org, params.id);
+    requireAuthorOrAdmin(ctx, pm);
     if (pm.status === 'published') {
       throw fail(
         409,
@@ -219,8 +250,9 @@ export const commsHandlers = [
     pm.updatedAt = nowIso();
     return pm;
   }),
-  route('post', `${base}/postmortems/:id/submit`, 'responder', ({ org, params }) => {
-    const pm = findPostmortem(org, params.id);
+  route('post', `${base}/postmortems/:id/submit`, 'responder', (ctx) => {
+    const pm = findPostmortem(ctx.org, ctx.params.id);
+    requireAuthorOrAdmin(ctx, pm);
     if (pm.status !== 'draft')
       throw fail(409, 'invalid-transition', 'Only a draft can be submitted');
     pm.status = 'in_review';

@@ -1,5 +1,14 @@
-import { PageStub } from '@/components/PageStub';
+import { useUnsubscribe } from '@/api/hooks';
+import { SubscriptionResult } from './SubscriptionResult';
 
 export default function SubscriptionUnsubscribePage() {
-  return <PageStub title="Unsubscribe" phase={5} />;
+  const mutation = useUnsubscribe();
+  return (
+    <SubscriptionResult
+      mutation={mutation}
+      loading="Unsubscribing you"
+      success="You're unsubscribed"
+      successDetail="You won't get any more emails from this status page."
+    />
+  );
 }

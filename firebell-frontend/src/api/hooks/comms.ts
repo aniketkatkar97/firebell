@@ -9,10 +9,11 @@ import {
   presignSchema,
   publicStatusSchema,
   statusPageSchema,
+  timelineEventSchema,
   uploadUrlSchema,
   uptimeSchema,
 } from '../schemas';
-import type { ComponentStatus, Postmortem } from '../types';
+import type { ComponentStatus, Postmortem, TimelineEvent } from '../types';
 import { useOrgId } from './orgs';
 
 const base = (orgId: string) => `/v1/orgs/${orgId}`;
@@ -69,6 +70,8 @@ export function useUpdateStatusPage(id: string) {
     onSuccess: (page) => {
       client.setQueryData(keys.statusPages.detail(orgId, id), page);
       void client.invalidateQueries({ queryKey: keys.statusPages.all(orgId), exact: true });
+      void client.invalidateQueries({ queryKey: keys.public.status(page.slug) });
+      void client.invalidateQueries({ queryKey: keys.public.uptime(page.slug) });
     },
   });
 }
@@ -210,14 +213,36 @@ export function useUpdatePostmortem(id: string) {
   const orgId = useOrgId();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: PostmortemPatch) =>
+    // `ifMatch` is the `updatedAt` this edit is based on; see docs/contract-drift.md.
+    mutationFn: ({ ifMatch, ...body }: PostmortemPatch & { ifMatch?: string }) =>
       request(`${base(orgId)}/postmortems/${id}`, {
         method: 'PATCH',
         body,
+        headers: ifMatch ? { 'If-Match': ifMatch } : undefined,
         schema: postmortemSchema,
       }),
     onSuccess: (pm) => client.setQueryData(keys.postmortems.detail(orgId, id), pm),
   });
+}
+
+/** Every page of an incident's timeline, oldest first, for "Import from incident timeline". */
+export async function fetchIncidentTimeline(orgId: string, incidentId: string) {
+  const events: TimelineEvent[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await request(`${base(orgId)}/incidents/${incidentId}/timeline`, {
+      query: { limit: 100, cursor },
+      schema: pageSchema(timelineEventSchema),
+    });
+    events.push(...page.data);
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  return events.sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** A download URL for an attachment already on the postmortem. */
+export function fetchUploadUrl(orgId: string, uploadId: string) {
+  return request(`${base(orgId)}/uploads/${uploadId}/url`, { schema: uploadUrlSchema });
 }
 
 function usePostmortemWorkflow(id: string, step: 'submit' | 'publish') {
@@ -248,7 +273,8 @@ export function useAddActionItem(id: string) {
         body,
         schema: z.unknown(),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.detail(orgId, id) }),
+    // The list shows done/total, so refresh it as well as the detail.
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.all(orgId) }),
   });
 }
 
@@ -271,7 +297,8 @@ export function useUpdateActionItem(id: string) {
         body,
         schema: z.unknown(),
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.detail(orgId, id) }),
+    // The list shows done/total, so refresh it as well as the detail.
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.all(orgId) }),
   });
 }
 
@@ -281,7 +308,8 @@ export function useDeleteActionItem(id: string) {
   return useMutation({
     mutationFn: (itemId: string) =>
       request(`${base(orgId)}/postmortems/${id}/action-items/${itemId}`, { method: 'DELETE' }),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.detail(orgId, id) }),
+    // The list shows done/total, so refresh it as well as the detail.
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.postmortems.all(orgId) }),
   });
 }
 

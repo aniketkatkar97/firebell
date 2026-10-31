@@ -1,5 +1,11 @@
 // Webhooks, audit log and analytics.
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { z } from 'zod';
 import { request } from '../client';
 import { keys } from '../keys';
@@ -145,6 +151,7 @@ export function useAnalyticsSummary(range: AnalyticsRange) {
   return useQuery({
     queryKey: keys.analytics.summary(orgId, range),
     enabled: !!orgId,
+    placeholderData: keepPreviousData,
     queryFn: () =>
       request(`${base(orgId)}/analytics/summary`, { query: range, schema: analyticsSummarySchema }),
   });
@@ -155,6 +162,7 @@ export function useAnalyticsServices(range: AnalyticsRange) {
   return useQuery({
     queryKey: keys.analytics.services(orgId, range),
     enabled: !!orgId,
+    placeholderData: keepPreviousData,
     queryFn: () =>
       request(`${base(orgId)}/analytics/services`, {
         query: range,
@@ -168,6 +176,7 @@ export function useAnalyticsVolume(range: AnalyticsRange, interval: 'day' | 'wee
   return useQuery({
     queryKey: keys.analytics.volume(orgId, { ...range, interval }),
     enabled: !!orgId,
+    placeholderData: keepPreviousData,
     queryFn: () =>
       request(`${base(orgId)}/analytics/volume`, {
         query: { ...range, interval },
@@ -181,6 +190,7 @@ export function useNoisyServices(range: AnalyticsRange) {
   return useQuery({
     queryKey: keys.analytics.noisy(orgId, range),
     enabled: !!orgId,
+    placeholderData: keepPreviousData,
     queryFn: () =>
       request(`${base(orgId)}/analytics/noisy-services`, {
         query: range,
