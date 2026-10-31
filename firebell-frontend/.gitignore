@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env.local
+.env.*.local
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Yarn 4, nodeLinker: node-modules (https://yarnpkg.com/getting-started/qa#which-files-should-be-gitignored)
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*

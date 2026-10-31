@@ -1,0 +1,121 @@
+/* Firebell design tokens. Source of truth: docs/design-system.md */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --sunken: #ebeef2;
+  --ink: #14171c;
+  --ink-2: #4a5260;
+  --ink-3: #666e7b;
+  --line: #dde1e7;
+  --line-2: #ebeef2;
+  --brand: #c8372d;
+  --brand-ink: #9e2a22;
+  --brand-soft: #fbe9e7;
+  --on-brand: #ffffff;
+  --sev1-bg: #c8372d;
+  --sev1-fg: #ffffff;
+  --sev2-bg: #fdebdd;
+  --sev2-fg: #a4470c;
+  --sev3-bg: #fbf1de;
+  --sev3-fg: #8a5a08;
+  --sev4-bg: #ebeef2;
+  --sev4-fg: #4a5260;
+  --st-triggered: #c8372d;
+  --st-ack: #966210;
+  --st-resolved: #23845a;
+  --ok: #23845a;
+  --ok-soft: #e4f3ec;
+  --warn: #966210;
+  --warn-soft: #fbf1de;
+  --info: #2f5fb3;
+  --info-soft: #e6eefb;
+  --shadow-pop: 0 8px 28px rgba(20, 23, 28, 0.12), 0 1px 3px rgba(20, 23, 28, 0.08);
+  --scrim: rgba(20, 23, 28, 0.45);
+
+  /* Person colours for avatars and schedule shifts. All pass 4.5:1 with white text. */
+  --person-1: #7a4fd0;
+  --person-2: #1f7a8c;
+  --person-3: #b5532a;
+  --person-4: #3f6e2a;
+  --person-5: #a8366e;
+  --person-6: #2f5fb3;
+  --person-7: #6b6330;
+  --person-8: #8a4a8f;
+  --on-person: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --surface: #171a20;
+    --surface-2: #1e222a;
+    --sunken: #13161b;
+    --ink: #e9ecf1;
+    --ink-2: #b1b8c4;
+    --ink-3: #808999;
+    --line: #2a2f39;
+    --line-2: #20242c;
+    --brand: #ff6e5e;
+    --brand-ink: #ff9a8e;
+    --brand-soft: #3a1f1c;
+    --on-brand: #1a0a08;
+    --sev1-bg: #ff6e5e;
+    --sev1-fg: #1a0a08;
+    --sev2-bg: #3b2414;
+    --sev2-fg: #ffad73;
+    --sev3-bg: #352a15;
+    --sev3-fg: #e3a948;
+    --sev4-bg: #252a33;
+    --sev4-fg: #b1b8c4;
+    --st-triggered: #ff6e5e;
+    --st-ack: #e3a948;
+    --st-resolved: #4fc28c;
+    --ok: #4fc28c;
+    --ok-soft: #16302a;
+    --warn: #e3a948;
+    --warn-soft: #352a15;
+    --info: #7fa8f0;
+    --info-soft: #1a2640;
+    --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --scrim: rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1e222a;
+  --sunken: #13161b;
+  --ink: #e9ecf1;
+  --ink-2: #b1b8c4;
+  --ink-3: #808999;
+  --line: #2a2f39;
+  --line-2: #20242c;
+  --brand: #ff6e5e;
+  --brand-ink: #ff9a8e;
+  --brand-soft: #3a1f1c;
+  --on-brand: #1a0a08;
+  --sev1-bg: #ff6e5e;
+  --sev1-fg: #1a0a08;
+  --sev2-bg: #3b2414;
+  --sev2-fg: #ffad73;
+  --sev3-bg: #352a15;
+  --sev3-fg: #e3a948;
+  --sev4-bg: #252a33;
+  --sev4-fg: #b1b8c4;
+  --st-triggered: #ff6e5e;
+  --st-ack: #e3a948;
+  --st-resolved: #4fc28c;
+  --ok: #4fc28c;
+  --ok-soft: #16302a;
+  --warn: #e3a948;
+  --warn-soft: #352a15;
+  --info: #7fa8f0;
+  --info-soft: #1a2640;
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.6);
+}

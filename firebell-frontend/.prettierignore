@@ -1,0 +1,7 @@
+dist
+.yarn
+public/mockServiceWorker.js
+yarn.lock
+docs
+e2e/__screenshots__
+src/api/generated
