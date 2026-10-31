@@ -117,6 +117,12 @@ export function useOrgDeletion(enabled: boolean) {
   });
 }
 
+/** After the saga finishes: refresh memberships so `/` lands on a remaining org. */
+export function useRefreshMemberships() {
+  const client = useQueryClient();
+  return () => client.refetchQueries({ queryKey: keys.me, exact: true });
+}
+
 export function useMembers() {
   const orgId = useOrgId();
   return useQuery({
@@ -136,7 +142,11 @@ export function useUpdateMember() {
         body: { role },
         schema: memberSchema,
       }),
-    onSettled: () => client.invalidateQueries({ queryKey: keys.org.members(orgId) }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: keys.org.members(orgId) });
+      // Changing your own role changes what the shell lets you do.
+      void client.invalidateQueries({ queryKey: keys.me, exact: true });
+    },
   });
 }
 
@@ -175,6 +185,23 @@ export function useCancelInvitation() {
   return useMutation({
     mutationFn: (id: string) => request(`${path(orgId)}/invitations/${id}`, { method: 'DELETE' }),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.org.invitations(orgId) }),
+  });
+}
+
+/** The contract has no resend, so this cancels and re-creates; see docs/contract-drift.md. */
+export function useResendInvitation() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, email, role }: { id: string; email: string; role: Role }) => {
+      await request(`${path(orgId)}/invitations/${id}`, { method: 'DELETE' });
+      return request(`${path(orgId)}/invitations`, {
+        method: 'POST',
+        body: { email, role },
+        schema: invitationSchema,
+      });
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: keys.org.invitations(orgId) }),
   });
 }
 
@@ -238,16 +265,37 @@ export function useDeleteTeam() {
   });
 }
 
-export function useSlack() {
+export function useSlack(enabled = true) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: keys.org.slack(orgId),
+    enabled: enabled && !!orgId,
     queryFn: () => request(`${path(orgId)}/slack`, { schema: slackStateSchema }),
   });
 }
 
 export function slackInstallUrl(orgId: string) {
   return `${import.meta.env.VITE_API_URL ?? ''}${path(orgId)}/slack/install`;
+}
+
+/**
+ * Starts the Slack install. MSW doesn't intercept top-level navigations, so in mock mode this goes
+ * through the client and refreshes the state. A real backend gets a same-tab redirect.
+ */
+export function useConnectSlack() {
+  const orgId = useOrgId();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (import.meta.env.VITE_API_MOCKS !== 'true') {
+        window.location.assign(slackInstallUrl(orgId));
+        return;
+      }
+      // Accept as a navigation would: the mock redirects back to the app's own HTML page.
+      await request(`${path(orgId)}/slack/install`, { headers: { Accept: 'text/html' } });
+      await client.invalidateQueries({ queryKey: keys.org.slack(orgId) });
+    },
+  });
 }
 
 export function useDisconnectSlack() {

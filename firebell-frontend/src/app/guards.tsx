@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { lastOrgId, rememberOrg, useAuthStatus, useMe, useOrg } from '@/api/hooks';
 import { ProblemPanel, NotFoundPanel } from '@/components/ProblemPanel';
+import { DeletionProgress } from '@/features/settings/DeletionProgress';
 import { setViewerZone } from '@/lib/time';
 
 function Splash() {
@@ -62,9 +63,10 @@ export function OrgGuard() {
     return (
       <div className="grid gap-1 rounded-md border border-line bg-surface p-6">
         <h1 className="font-title text-lg">Organization is being deleted</h1>
-        <p className="text-ink-2">
+        <p className="mb-3 text-ink-2">
           {org.data.name} is being removed. This can't be stopped. Its data is no longer available.
         </p>
+        <DeletionProgress orgName={org.data.name} />
       </div>
     );
   }

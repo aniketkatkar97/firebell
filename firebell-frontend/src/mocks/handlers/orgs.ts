@@ -107,14 +107,19 @@ export const orgHandlers = [
   route('get', '/v1/orgs/:orgId', 'viewer', ({ org }) => org.org),
   route('patch', '/v1/orgs/:orgId', 'admin', (ctx) => {
     const { org, body } = ctx;
-    if (typeof body.name === 'string') {
+    if (typeof body.name === 'string' && body.name !== org.org.name) {
       if (!body.name.trim()) throw invalid([{ path: ['name'], message: 'Enter a name.' }]);
       audit(ctx, 'org.updated', { type: 'org', id: org.org.id, label: body.name }, [
         { path: ['name'], from: org.org.name, to: body.name },
       ]);
       org.org.name = body.name;
     }
-    if (typeof body.timeZone === 'string') org.org.timeZone = body.timeZone;
+    if (typeof body.timeZone === 'string' && body.timeZone !== org.org.timeZone) {
+      audit(ctx, 'org.updated', { type: 'org', id: org.org.id, label: org.org.name }, [
+        { path: ['timeZone'], from: org.org.timeZone, to: body.timeZone },
+      ]);
+      org.org.timeZone = body.timeZone;
+    }
     return org.org;
   }),
   route('delete', '/v1/orgs/:orgId', 'owner', ({ org, body }) => {
@@ -195,8 +200,13 @@ export const orgHandlers = [
     ]);
     return HttpResponse.json(inviteOut(inv), { status: 201 });
   }),
-  route('delete', '/v1/orgs/:orgId/invitations/:id', 'admin', ({ org, params }) => {
-    org.invitations = org.invitations.filter((i) => i.id !== params.id);
+  route('delete', '/v1/orgs/:orgId/invitations/:id', 'admin', (ctx) => {
+    const { org, params } = ctx;
+    const inv = org.invitations.find((i) => i.id === params.id);
+    if (!inv) throw notFound();
+    audit(ctx, 'invitation.cancelled', { type: 'invitation', id: inv.id, label: inv.email });
+    org.invitations = org.invitations.filter((i) => i !== inv);
+    return undefined;
   }),
 
   // Not in the contract; see docs/contract-drift.md.
@@ -237,25 +247,37 @@ export const orgHandlers = [
   }),
 
   route('get', '/v1/orgs/:orgId/teams', 'viewer', ({ org }) => org.teams.map(teamOut)),
-  route('post', '/v1/orgs/:orgId/teams', 'admin', ({ org, body }) => {
+  route('post', '/v1/orgs/:orgId/teams', 'admin', (ctx) => {
+    const { org, body } = ctx;
     const name = String(body.name ?? '').trim();
     if (!name) throw invalid([{ path: ['name'], message: 'Enter a team name.' }]);
     const team = { id: newId(), name, memberIds: (body.memberIds ?? []) as string[] };
     org.teams.push(team);
+    audit(ctx, 'team.created', { type: 'team', id: team.id, label: name });
     return HttpResponse.json(teamOut(team), { status: 201 });
   }),
-  route('patch', '/v1/orgs/:orgId/teams/:teamId', 'admin', ({ org, params, body }) => {
+  route('patch', '/v1/orgs/:orgId/teams/:teamId', 'admin', (ctx) => {
+    const { org, params, body } = ctx;
     const team = org.teams.find((t) => t.id === params.teamId);
     if (!team) throw notFound();
-    if (typeof body.name === 'string') team.name = body.name;
+    if (typeof body.name === 'string') {
+      if (!body.name.trim()) throw invalid([{ path: ['name'], message: 'Enter a team name.' }]);
+      team.name = body.name.trim();
+    }
     if (Array.isArray(body.memberIds)) team.memberIds = body.memberIds as string[];
+    audit(ctx, 'team.updated', { type: 'team', id: team.id, label: team.name });
     return teamOut(team);
   }),
-  route('delete', '/v1/orgs/:orgId/teams/:teamId', 'admin', ({ org, params }) => {
+  route('delete', '/v1/orgs/:orgId/teams/:teamId', 'admin', (ctx) => {
+    const { org, params } = ctx;
     const inUse = org.services.some((s) => s.team?.id === params.teamId);
     if (inUse)
       throw fail(409, 'in-use', 'This team is in use', 'Move its services to another team first.');
-    org.teams = org.teams.filter((t) => t.id !== params.teamId);
+    const team = org.teams.find((t) => t.id === params.teamId);
+    if (!team) throw notFound();
+    audit(ctx, 'team.deleted', { type: 'team', id: team.id, label: team.name });
+    org.teams = org.teams.filter((t) => t !== team);
+    return undefined;
   }),
 
   route('get', '/v1/orgs/:orgId/slack', 'admin', ({ org }) => org.slack),
@@ -264,8 +286,14 @@ export const orgHandlers = [
     if (org) org.slack = { connected: true, teamName: `${org.org.name} Workspace` };
     return HttpResponse.redirect(`/orgs/${params.orgId}/settings`);
   }),
-  route('delete', '/v1/orgs/:orgId/slack', 'admin', ({ org }) => {
-    org.slack = { connected: false };
+  route('delete', '/v1/orgs/:orgId/slack', 'admin', (ctx) => {
+    audit(ctx, 'slack.disconnected', {
+      type: 'slack',
+      id: ctx.org.org.id,
+      label: ctx.org.slack.teamName,
+    });
+    ctx.org.slack = { connected: false };
+    return undefined;
   }),
 
   route('get', '/v1/orgs/:orgId/report-settings', 'admin', ({ org }) => org.reportSettings),

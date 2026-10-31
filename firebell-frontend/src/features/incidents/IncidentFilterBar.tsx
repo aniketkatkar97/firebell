@@ -15,7 +15,7 @@ const PRESETS = [
   { label: 'Last 30 days', hours: 24 * 30 },
 ];
 
-function DateChip({
+export function DateChip({
   from,
   to,
   onChange,

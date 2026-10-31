@@ -7,9 +7,9 @@ Resume from the first phase not marked done.
 | 1. Foundation | done |
 | 2. API layer, mocks, auth | done |
 | 3. Incidents | done |
-| 4. On-call configuration | not started |
-| 5. Communication & learning | not started |
-| 6. Organization & profile | not started |
+| 4. On-call configuration | done |
+| 5. Communication & learning | done |
+| 6. Organization & profile | done |
 | 7. Hardening & handover | not started |
 
 ## Decisions and deviations
@@ -38,6 +38,35 @@ Resume from the first phase not marked done.
 - **The mobile toolbar** is the sticky bottom bar from `screens.md`, not the wrapped toolbar in the reference.
 - **Escalation hint is under the status pill**, as `screens.md` says. The reference shows it under the assignee.
 
+### Phase 4
+- **Timeline axis is elapsed time.** Every hour has the same width, so 23 h and 25 h days really are narrower or wider. Geometry is pure and unit-tested in `features/schedules/timelineGeometry.ts`.
+- **Preview sentence delays are per level, not cumulative,** matching the example in `screens.md`.
+- **A new policy is the full editor at `/escalation-policies/new`,** because the API needs at least one level with a target.
+- **Non-admins don't get the Integrations tab,** because `GET` on integrations is admin+. A direct `?tab=integrations` shows the no-permission panel.
+- **Added:** "Nobody on call" gaps on the Final row, a detail strip for exact times on touch, test-alert per integration, and Danger zone delete for schedules and policies.
+
+### Phase 5
+- **The postmortem Timeline section is a list of rows,** because the contract type is `{at, text}[]`. Import skips delivery noise and is idempotent.
+- **MTTA and MTTR are two charts,** because MTTR is many times MTTA and a shared axis would flatten it.
+- **The volume chart goes daily at 14 days or fewer.**
+- **Solid banners** for Degraded, Partial and Maintenance use the `-fg` tokens as fill, because the `-bg` tokens are pale.
+- **Uptime bars are one tab stop per component,** moved with arrow keys, not 90 tab stops.
+- **Added:** Move up and Move down next to drag handles (WCAG 2.5.7), Insert on existing attachments, and sortable tables.
+
+### Phase 6
+- **Deletion progress also shows on the blocking "being deleted" page,** because the org status can flip on any refetch and unmount the dialog. A reload mid-saga still reaches the end.
+- **Resend invitation** is cancel then re-create, because the contract has no resend.
+- **The last owner's role select stays enabled,** so the server's `last-owner` error is what the user sees. Remove is disabled for the last owner and for yourself.
+- **Mock mode fakes the push subscription,** because the mock has no push service and the MSW worker already controls `/`.
+- **Chromium lists `Asia/Calcutta`, not `Asia/Kolkata`,** so `timeZoneOptions(current)` adds the current value when it's missing.
+
 ## Known gaps
 
 - **Hovered row contrast.** Status text on a hovered row (`--surface-2`) is about 4.1:1 for Resolved and 4.4:1 for Acknowledged, just under AA. It only happens while hovering, and both colours come straight from the design system. Worth darkening those two tokens slightly if you want a strict pass.
+- **Severity chart colours.** SEV2 and SEV3 fail a colour-blind distance check (deutan ΔE 0.9 in light mode). Compensated with fixed stack order, gaps, legend, tooltip and a table view. The tokens are worth revisiting.
+- **Postmortem images on a real backend.** Markdown stores the short-lived URL from `…/uploads/:id/url`, so saved images would stop loading. Needs a backend decision (drift row 25).
+- **Mock uploads live in memory,** so mock images 404 after a reload.
+- **Real push is untested end to end,** including VAPID subscribe and the `public/sw.js` handlers.
+- **Status page editor** has no unsaved-changes warning on navigation, only a label.
+- **Webhook detail on phones** stacks settings above the delivery log, so the log sits below a long form.
+- **Not covered by e2e:** drag reorder by pointer (keyboard and Move buttons are), real OS file drop, the delete-schedule and delete-policy 409 flows, and forced error states on phase 4 screens.
