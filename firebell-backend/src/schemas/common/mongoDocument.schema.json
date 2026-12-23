@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common/mongoDocument.schema.json",
+  "title": "MongoDocument",
+  "description": "Fields MongoDB and Mongoose add to every stored document.",
+  "type": "object",
+  "properties": {
+    "_id": { "$ref": "basic.schema.json#/definitions/objectId" },
+    "createdAt": { "$ref": "basic.schema.json#/definitions/dateTime" },
+    "updatedAt": { "$ref": "basic.schema.json#/definitions/dateTime" }
+  },
+  "required": ["_id", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

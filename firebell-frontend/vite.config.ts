@@ -17,7 +17,7 @@ function stripMockWorker(enabled: boolean): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const target = env.VITE_API_PROXY_TARGET ?? 'http://localhost:3000';
+  const target = env.VITE_API_PROXY_TARGET ?? 'http://localhost:8585';
   return {
     plugins: [react(), tailwindcss(), stripMockWorker(env.VITE_API_MOCKS !== 'true')],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       entries: ['index.html', 'src/**/*.{ts,tsx}', '!src/**/*.test.*', '!src/test/**'],
     },
     server: {
-      port: 5173,
+      port: 3000,
       proxy: {
         '/v1': { target, changeOrigin: true },
         '/socket.io': { target, changeOrigin: true, ws: true },

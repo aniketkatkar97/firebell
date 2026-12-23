@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "users/user.schema.json",
+  "title": "User",
+  "description": "A stored user.",
+  "type": "object",
+  "properties": {
+    "_id": { "$ref": "../common/basic.schema.json#/definitions/objectId" },
+    "email": { "$ref": "../common/basic.schema.json#/definitions/email" },
+    "firstName": { "type": "string" },
+    "lastName": { "type": "string" },
+    "middleName": { "type": "string" },
+    "displayName": { "type": "string" },
+    "createdAt": { "$ref": "../common/basic.schema.json#/definitions/dateTime" },
+    "updatedAt": { "$ref": "../common/basic.schema.json#/definitions/dateTime" }
+  },
+  "required": ["_id", "email", "firstName", "lastName", "createdAt", "updatedAt"],
+  "additionalProperties": false
+}

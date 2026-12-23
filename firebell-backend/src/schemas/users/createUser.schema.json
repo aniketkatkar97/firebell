@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "users/createUser.schema.json",
+  "title": "CreateUser",
+  "description": "Request body to create a user.",
+  "type": "object",
+  "properties": {
+    "email": { "$ref": "../common/basic.schema.json#/definitions/email" },
+    "firstName": { "type": "string" },
+    "lastName": { "type": "string" },
+    "middleName": { "type": "string" },
+    "displayName": { "type": "string" }
+  },
+  "required": ["email", "firstName", "lastName"],
+  "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common/basic.schema.json",
+  "title": "Basic",
+  "description": "Shared field definitions. Reference them with $ref; this file generates no type of its own.",
+  "definitions": {
+    "objectId": {
+      "description": "MongoDB document id.",
+      "type": "string"
+    },
+    "dateTime": {
+      "description": "ISO 8601 date and time.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "email": {
+      "description": "Email address.",
+      "type": "string",
+      "format": "email"
+    }
+  }
+}
