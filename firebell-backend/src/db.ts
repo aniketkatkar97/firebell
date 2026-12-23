@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { User } from "./models/user.model.ts";
 
 async function main() {
   await mongoose.connect(
@@ -9,10 +8,8 @@ async function main() {
 
 main()
   .then(async () => {
-    await User.syncIndexes();
     console.log("Connected to MongoDB");
   })
   .catch((err) => {
     console.error("Error connecting to MongoDB:", err);
-    process.exit(1);
   });
